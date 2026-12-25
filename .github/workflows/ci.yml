@@ -61,7 +61,7 @@ jobs:
       - run: npm audit --omit=dev --audit-level=moderate
 
   cargo-check:
-    name: Rust Check
+    name: Rust Check (Linux-compatible subset)
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
@@ -76,7 +76,7 @@ jobs:
           command: check --lib
 
   clippy:
-    name: Rust Clippy
+    name: Rust Clippy (Linux-compatible subset)
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
