@@ -58,44 +58,35 @@ jobs:
           skipNpmInstall: true
           target: x86_64-pc-windows-msvc
       
-      - name: Find built executable
-        run: |
-          EXE_FILE=$(find src-tauri/target/*/release/*.exe -type f -name "*.exe" | head -1)
-          if [ -z "$EXE_FILE" ]; then
-            echo "No executable found"
-            exit 1
-          fi
-          echo "exe=$EXE_FILE" >> $GITHUB_OUTPUT
-        id: exe
-        shell: bash
-      
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: tauri-app
-          path: ${{ steps.exe.outputs.exe }}
+          path: src-tauri/target/*/release/*.exe
           retention-days: 7
       
+      # Only create snapshot on push to main (not PRs)
       - name: Create Preview/Snapshot Release
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v1
         with:
           tag_name: snapshots
           name: Snapshot - ${{ github.sha }}
-          files: ${{ steps.exe.outputs.exe }}
+          files: src-tauri/target/*/release/*.exe
           draft: false
           prerelease: true
           overwrite: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       
+      # Only create release on published release events
       - name: Create Release
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v1
         with:
           tag_name: ${{ github.event.release.tag_name }}
           name: Release ${{ github.event.release.tag_name }}
-          files: ${{ steps.exe.outputs.exe }}
+          files: src-tauri/target/*/release/*.exe
           draft: false
           prerelease: false
         env:
