@@ -47,7 +47,7 @@ export default tseslint.config([
     plugins: { vitest },
     languageOptions: {
       parserOptions: {
-        project: './tsconfig.test.json',
+        projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },

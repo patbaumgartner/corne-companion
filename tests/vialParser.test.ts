@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseVialLayout, VIAL_MATRIX_MAP, resolveBinding } from '../src/data/vialParser';
 import type { Layer } from '../src/types';
-import { DEFAULT_LAYOUT } from '../src/data/defaultLayout';
 
 describe('VIAL_MATRIX_MAP', () => {
   it('covers all 46 physical keys', () => {
@@ -21,40 +20,40 @@ describe('VIAL_MATRIX_MAP', () => {
 describe('parseVialLayout', () => {
   it('parses a simple 1-layer layout', () => {
     // 4 rows x 12 cols, matching VIAL_MATRIX_MAP dimensions
-    const layout: [string[][]] = [[
+    const layout: (string | number)[][] = [
       ['KC_Q', 'KC_W', 'KC_E', 'KC_R', 'KC_T', 'KC_Y',
-       'KC_U', 'KC_I', 'KC_O', 'KC_P', 'KC_A', 'KC_S'],
+        'KC_U', 'KC_I', 'KC_O', 'KC_P', 'KC_A', 'KC_S'],
       ['KC_D', 'KC_F', 'KC_G', 'KC_H', 'KC_J', 'KC_K',
-       'KC_L', 'KC_Z', 'KC_X', 'KC_C', 'KC_V', 'KC_B'],
+        'KC_L', 'KC_Z', 'KC_X', 'KC_C', 'KC_V', 'KC_B'],
       ['KC_LSFT', 'KC_TAB', -1, 'KC_ESC', 'KC_SPC', 'KC_TRNS',
-       'KC_TRNS', 'KC_BSPC', 'KC_DEL', 'KC_QUOTE', 'KC_COMM', 'KC_DOT'],
+        'KC_TRNS', 'KC_BSPC', 'KC_DEL', 'KC_QUOTE', 'KC_COMM', 'KC_DOT'],
       ['KC_LCTL', 'KC_TAB', -1, 'KC_TRNS', 'KC_TRNS', 'KC_TRNS',
-       'KC_ENT', 'KC_TRNS', 'KC_TRNS', 'KC_TRNS', 'KC_TRNS', 'KC_RALT'],
-    ]];
+        'KC_ENT', 'KC_TRNS', 'KC_TRNS', 'KC_TRNS', 'KC_TRNS', 'KC_RALT'],
+    ];
 
-    const layers = parseVialLayout(layout as any);
+    const layers = parseVialLayout([layout]);
     expect(layers).toHaveLength(1);
     expect(layers[0].id).toBe('layer-0');
     // Matrix [0][0] -> L_R0_C0 -> KC_Q
-    expect(layers[0].bindings['L_R0_C0']?.label).toBe('Q');
+    expect(layers[0].bindings.L_R0_C0?.label).toBe('Q');
     // Matrix [0][1] -> L_R0_C1 -> KC_W
-    expect(layers[0].bindings['L_R0_C1']?.label).toBe('W');
+    expect(layers[0].bindings.L_R0_C1?.label).toBe('W');
     // Check that thumb keys are defined
-    expect(layers[0].bindings['R_T1']).toBeDefined();
+    expect(layers[0].bindings.R_T1).toBeDefined();
   });
 
   it('handles MO(layer) momentary keys', () => {
-    const layout: [string[][]] = [[
+    const layout: (string | number)[][] = [
       ['KC_ESC', 'KC_Q', 'KC_W', 'KC_E', 'KC_R', 'KC_T', 'MO(1)', 'KC_Z', 'KC_U', 'KC_I', 'KC_O', 'KC_P'],
       ['KC_TAB', 'KC_A', 'KC_S', 'KC_D', 'KC_F', 'KC_G', 'KC_H', 'KC_J', 'KC_K', 'KC_L', 'KC_QUOTE', 'KC_BSPC'],
       ['KC_LSFT', 'KC_Z', 'KC_X', 'KC_C', 'KC_V', 'KC_B', -1, 'KC_N', 'KC_M', 'KC_COMM', 'KC_DOT', 'KC_SLSH'],
       ['KC_LCTL', 'KC_TAB', -1, 'KC_ESC', 'KC_TRNS', 'KC_TRNS', 'KC_ENT', 'KC_TRNS', 'KC_TRNS', 'KC_TRNS', 'KC_TRNS', 'KC_RALT'],
-    ]];
+    ];
 
-    const layers = parseVialLayout(layout as any);
+    const layers = parseVialLayout([layout]);
     // MO(1) is at position [0][6] which maps to R_R0_C0
-    expect(layers[0].bindings['R_R0_C0']?.label).toBe('MO(1)');
-    expect(layers[0].bindings['R_R0_C0']?.rawCode).toBe('MO(1)');
+    expect(layers[0].bindings.R_R0_C0?.label).toBe('MO(1)');
+    expect(layers[0].bindings.R_R0_C0?.rawCode).toBe('MO(1)');
   });
 });
 

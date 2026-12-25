@@ -6,18 +6,65 @@ import type { KeyBinding, Layer, Layout, CharLayerMapping } from '../types';
 // ─── Matrix -> Physical Key ID Mapping ───────────────────────────────────────
 export const VIAL_MATRIX_MAP: (string | null)[][] = [
   // Row 0: left 6 cols + right 6 cols
-  ['L_R0_C0', 'L_R0_C1', 'L_R0_C2', 'L_R0_C3', 'L_R0_C4', 'L_R0_C5',
-   'R_R0_C0', 'R_R0_C1', 'R_R0_C2', 'R_R0_C3', 'R_R0_C4', 'R_R0_C5'],
+  [
+    'L_R0_C0',
+    'L_R0_C1',
+    'L_R0_C2',
+    'L_R0_C3',
+    'L_R0_C4',
+    'L_R0_C5',
+    'R_R0_C0',
+    'R_R0_C1',
+    'R_R0_C2',
+    'R_R0_C3',
+    'R_R0_C4',
+    'R_R0_C5',
+  ],
   // Row 1
-  ['L_R1_C0', 'L_R1_C1', 'L_R1_C2', 'L_R1_C3', 'L_R1_C4', 'L_R1_C5',
-   'R_R1_C0', 'R_R1_C1', 'R_R1_C2', 'R_R1_C3', 'R_R1_C4', 'R_R1_C5'],
+  [
+    'L_R1_C0',
+    'L_R1_C1',
+    'L_R1_C2',
+    'L_R1_C3',
+    'L_R1_C4',
+    'L_R1_C5',
+    'R_R1_C0',
+    'R_R1_C1',
+    'R_R1_C2',
+    'R_R1_C3',
+    'R_R1_C4',
+    'R_R1_C5',
+  ],
   // Row 2 (right inner key absent)
-  ['L_R2_C0', 'L_R2_C1', 'L_R2_C2', 'L_R2_C3', 'L_R2_C4', 'L_R2_C5',
-   null,
-   'R_R2_C1', 'R_R2_C2', 'R_R2_C3', 'R_R2_C4', 'R_R2_C5'],
+  [
+    'L_R2_C0',
+    'L_R2_C1',
+    'L_R2_C2',
+    'L_R2_C3',
+    'L_R2_C4',
+    'L_R2_C5',
+    null,
+    'R_R2_C1',
+    'R_R2_C2',
+    'R_R2_C3',
+    'R_R2_C4',
+    'R_R2_C5',
+  ],
   // Row 3: extra left, thumbs, extra right
-  ['L_R3_C0', 'L_R3_C1', null, 'L_T1', 'L_T2', 'L_T3',
-   'R_T1', 'R_T2', 'R_T3', 'R_R3_C3', 'R_R3_C4', 'R_R3_C5'],
+  [
+    'L_R3_C0',
+    'L_R3_C1',
+    null,
+    'L_T1',
+    'L_T2',
+    'L_T3',
+    'R_T1',
+    'R_T2',
+    'R_T3',
+    'R_R3_C3',
+    'R_R3_C4',
+    'R_R3_C5',
+  ],
 ];
 
 // ─── QMK Keycode Database ─────────────────────────────────────────────────
@@ -202,19 +249,37 @@ const QMK: Record<string, KeycodeInfo> = {
 
 // ─── Modifier Short Names ───────────────────────────────────────────────────
 const MOD_SHORT: Record<string, string> = {
-  LGUI: 'G', LALT: 'A', LCTL: 'C', LSFT: 'S',
-  RGUI: 'G', RALT: 'A', RCTL: 'C', RSFT: 'S',
+  LGUI: 'G',
+  LALT: 'A',
+  LCTL: 'C',
+  LSFT: 'S',
+  RGUI: 'G',
+  RALT: 'A',
+  RCTL: 'C',
+  RSFT: 'S',
 };
 
 const MOD_NAMES: Record<string, string> = {
-  LGUI: 'LGui', LALT: 'LAlt', LCTL: 'LCtl', LSFT: 'LSft',
-  RGUI: 'RGui', RALT: 'RAlt', RCTL: 'RCtl', RSFT: 'RSft',
+  LGUI: 'LGui',
+  LALT: 'LAlt',
+  LCTL: 'LCtl',
+  LSFT: 'LSft',
+  RGUI: 'RGui',
+  RALT: 'RAlt',
+  RCTL: 'RCtl',
+  RSFT: 'RSft',
 };
 
 // ─── Layer Names ───────────────────────────────────────────────────────────
 export const LAYER_NAMES: Record<number, string> = {
-  0: 'Base', 1: 'Nav', 2: 'Sym', 3: 'Num', 4: 'Fun',
-  5: 'Mouse', 6: 'Gaming', 7: 'Extra',
+  0: 'Base',
+  1: 'Nav',
+  2: 'Sym',
+  3: 'Num',
+  4: 'Fun',
+  5: 'Mouse',
+  6: 'Gaming',
+  7: 'Extra',
 };
 
 // ─── Parse a single QMK keycode ────────────────────────────────────────────
@@ -365,7 +430,7 @@ export function parseVialConfig(vilJson: {
 
   return {
     id: 'vial-import',
-    name: vilJson.settings?.name as string || 'Vial Layout',
+    name: (vilJson.settings?.name as string) || 'Vial Layout',
     description: `${layers.length}-layer layout imported from Vial config`,
     layers,
     baseLayer: 0,

@@ -74,4 +74,4 @@ keys.push({ id: 'R_R3_C3', x: rightStart + 6, y: 0 + 0.5, hand: 'right' });
 keys.push({ id: 'R_R3_C4', x: rightStart + 6, y: 1 + 0.4, hand: 'right' });
 keys.push({ id: 'R_R3_C5', x: rightStart + 6, y: 2 + 0.5, hand: 'right' });
 
-export const PHYSICAL_LAYOUT = keys;
+export const PHYSICAL_LAYOUT: KeyPosition[] = keys;

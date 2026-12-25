@@ -21,7 +21,8 @@ describe('DEFAULT_LAYOUT', () => {
     // The default Miryoku layout for Windows places Z on R_R0_C1 (QWERTY Y position)
     // This is a German QWERTZ-style arrangement where Y is swapped with Z
     const baseLayer = DEFAULT_LAYOUT.layers[0];
-    const zKey = Object.entries(baseLayer.bindings).find(([_, b]) => b.char === 'z');
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const zKey = Object.entries(baseLayer.bindings).find(([keyId, b]) => b.char === 'z');
     expect(zKey).toBeTruthy();
     expect(zKey?.[0]).toBe('R_R0_C1'); // Z is in QWERTY Y position
   });
@@ -44,22 +45,22 @@ describe('DEFAULT_LAYOUT', () => {
     const numLayer = DEFAULT_LAYOUT.layers[3];
 
     // Nav layer has arrows
-    expect(navLayer.bindings['R_R1_C3']).toBeDefined();
+    expect(navLayer.bindings.R_R1_C3).toBeDefined();
 
     // Sym layer has keys with labels
-    expect(symLayer.bindings['L_R0_C4']?.label).toBe('DLR');
-    expect(symLayer.bindings['L_R0_C5']?.label).toBe('PERC');
+    expect(symLayer.bindings.L_R0_C4?.label).toBe('DLR');
+    expect(symLayer.bindings.L_R0_C5?.label).toBe('PERC');
 
     // Num layer has digits with chars
-    expect(numLayer.bindings['R_R0_C1']?.char).toBe('7');
-    expect(numLayer.bindings['R_R0_C2']?.char).toBe('8');
-    expect(numLayer.bindings['R_R0_C3']?.char).toBe('9');
-    expect(numLayer.bindings['R_R1_C1']?.char).toBe('4');
-    expect(numLayer.bindings['R_R1_C2']?.char).toBe('5');
-    expect(numLayer.bindings['R_R1_C3']?.char).toBe('6');
-    expect(numLayer.bindings['R_R2_C1']?.char).toBe('1');
-    expect(numLayer.bindings['R_R2_C2']?.char).toBe('2');
-    expect(numLayer.bindings['R_R2_C3']?.char).toBe('3');
-    expect(numLayer.bindings['L_T2']?.char).toBe('0'); // KC_0 on left thumb
+    expect(numLayer.bindings.R_R0_C1?.char).toBe('7');
+    expect(numLayer.bindings.R_R0_C2?.char).toBe('8');
+    expect(numLayer.bindings.R_R0_C3?.char).toBe('9');
+    expect(numLayer.bindings.R_R1_C1?.char).toBe('4');
+    expect(numLayer.bindings.R_R1_C2?.char).toBe('5');
+    expect(numLayer.bindings.R_R1_C3?.char).toBe('6');
+    expect(numLayer.bindings.R_R2_C1?.char).toBe('1');
+    expect(numLayer.bindings.R_R2_C2?.char).toBe('2');
+    expect(numLayer.bindings.R_R2_C3?.char).toBe('3');
+    expect(numLayer.bindings.L_T2?.char).toBe('0'); // KC_0 on left thumb
   });
 });

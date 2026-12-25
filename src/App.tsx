@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useReducer } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { useKeyboardState } from './hooks/useKeyboardState';
 import { DEFAULT_LAYOUT } from './data/defaultLayout';
@@ -17,77 +17,112 @@ interface TypingTutorProps {
 }
 
 function TypingTutor({ layout, currentLayerIndex }: TypingTutorProps) {
-  const [lesson, setLesson] = useState<string>('');
-  const [charIndex, setCharIndex] = useState<number>(0);
-  const [score, setScore] = useState<number>(0);
+  const generateLesson = useCallback(
+    (layerIdx: number): string[] => {
+      const layer = layout.layers[layerIdx];
+      if (!layer) return [];
 
-  useEffect(() => {
-    const layer = layout.layers[currentLayerIndex];
-    if (!layer) return;
+      const homeRowKeys = ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'];
+      const chars: string[] = [];
 
-    const homeRowKeys = ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'];
-    const chars: string[] = [];
-
-    for (const keyId of homeRowKeys) {
-      const binding = layer.bindings[keyId];
-      if (binding?.char) chars.push(binding.char);
-    }
-
-    const words: string[] = [];
-    const charsStr = chars.join('');
-    for (let i = 0; i < 10; i++) {
-      let word = '';
-      for (let j = 0; j < 4; j++) {
-        const idx = Math.floor(Math.random() * charsStr.length);
-        word += charsStr[idx];
+      for (const keyId of homeRowKeys) {
+        const binding = layer.bindings[keyId];
+        if (binding?.char) chars.push(binding.char);
       }
-      words.push(word);
-    }
 
-    setLesson(words.join(' '));
-    setCharIndex(0);
-    setScore(0);
-  }, [layout, currentLayerIndex]);
-
-  const handleKeyPress = (code: string) => {
-    if (!lesson) return;
-
-    const actualChar = code.length === 1 ? code : code.replace('Key', '').toLowerCase();
-    const expectedChar = lesson[charIndex]?.toLowerCase();
-
-    if (actualChar === expectedChar) {
-      setScore((s) => s + 1);
-      setCharIndex((i) => i + 1);
-
-      if (charIndex >= lesson.length - 1) {
-        setLesson('');
+      const words: string[] = [];
+      const charsStr = chars.join('');
+      for (let i = 0; i < 10; i++) {
+        let word = '';
+        for (let j = 0; j < 4; j++) {
+          const idx = Math.floor(Math.random() * charsStr.length);
+          word += charsStr[idx];
+        }
+        words.push(word);
       }
-    } else {
-      setCharIndex(0);
+      return words;
+    },
+    [layout],
+  );
+
+  // Use reducer to avoid set-state-in-effect warning
+  interface TutorState {
+    lesson: string;
+    charIndex: number;
+    score: number;
+  }
+  type TutorAction =
+    | { type: 'reset'; payload: string }
+    | { type: 'progress' }
+    | { type: 'fail' }
+    | { type: 'finish' };
+
+  const tutorReducer = (state: TutorState, action: TutorAction): TutorState => {
+    switch (action.type) {
+      case 'reset':
+        return { lesson: action.payload, charIndex: 0, score: 0 };
+      case 'progress':
+        if (state.charIndex >= state.lesson.length - 1) {
+          return { lesson: '', charIndex: 0, score: 0 };
+        }
+        return { ...state, score: state.score + 1, charIndex: state.charIndex + 1 };
+      case 'fail':
+        return { ...state, charIndex: 0 };
+      case 'finish':
+        return { lesson: '', charIndex: 0, score: 0 };
+      default:
+        return state;
     }
   };
+
+  const [state, dispatch] = useReducer(tutorReducer, {
+    lesson: generateLesson(currentLayerIndex).join(' '),
+    charIndex: 0,
+    score: 0,
+  });
+
+  useEffect(() => {
+    // Reset lesson when layer changes - this is intentional behavior for the typing tutor
+    dispatch({ type: 'reset', payload: generateLesson(currentLayerIndex).join(' ') });
+  }, [currentLayerIndex, generateLesson]);
+
+  const handleKeyPress = useCallback(
+    (code: string) => {
+      if (!state.lesson) return;
+
+      const actualChar = code.length === 1 ? code : code.replace('Key', '').toLowerCase();
+      const expectedChar = state.lesson[state.charIndex]?.toLowerCase();
+
+      if (actualChar === expectedChar) {
+        dispatch({ type: 'progress' });
+      } else {
+        dispatch({ type: 'fail' });
+      }
+    },
+    [state],
+  );
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => handleKeyPress(e.key);
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [lesson, charIndex]);
+  }, [handleKeyPress]);
 
   return (
     <div className="typing-tutor">
       <h4>🎯 Practice Mode</h4>
       <div className="lesson-text">
-        {lesson.split('').map((char, i) => (
+        {state.lesson.split('').map((char, i) => (
           <span
             key={i}
-            className={i === charIndex ? 'highlight' : i < score ? 'correct' : ''}
+            className={i === state.charIndex ? 'highlight' : i < state.score ? 'correct' : ''}
           >
             {char === ' ' ? '🔤' : char}
           </span>
         ))}
       </div>
       <div className="stats">
-        Score: {score}/{lesson.length}
+        Score: {state.score}/{state.lesson.length}
       </div>
     </div>
   );
@@ -98,11 +133,10 @@ function TypingTutor({ layout, currentLayerIndex }: TypingTutorProps) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function App() {
-  const [_layout, _setLayout] = useState<Layout>(DEFAULT_LAYOUT);
   const [osLayoutName, setOsLayoutName] = useState<string>('unknown');
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
   const [showMismatchWarning, setShowMismatchWarning] = useState(false);
-  const [config, setConfig] = useState<OverlayConfig>({
+  const [config] = useState<OverlayConfig>({
     screen: 0,
     position: { x: 100, y: 100 },
     size: { width: 480, height: 320 },
@@ -117,7 +151,7 @@ function App() {
     const detectLayout = async () => {
       try {
         const result = await invoke<{ name: string }>('get_os_keyboard_layout');
-        const layoutName = result?.name ?? result.toString();
+        const layoutName = result?.name ?? (result as unknown as string);
         setOsLayoutName(layoutName);
         // Check for mismatch: US layout with Y key missing from the imported keymap
         const hasY = Object.values(DEFAULT_LAYOUT.layers[0].bindings).some(
@@ -130,15 +164,11 @@ function App() {
         setOsLayoutName('unknown');
       }
     };
-    detectLayout();
+    void detectLayout();
   }, []);
 
-  const {
-    currentLayerIndex,
-    setLayerIndex,
-    allKeys,
-    isKeyPressed,
-  } = useKeyboardState(DEFAULT_LAYOUT);
+  const { currentLayerIndex, setLayerIndex, allKeys, isKeyPressed } =
+    useKeyboardState(DEFAULT_LAYOUT);
 
   // Resolve a binding (handle transparent keys)
   const resolveBinding = (keyId: string, layerIndex: number): KeyBinding => {
@@ -159,7 +189,10 @@ function App() {
   // Calculate window dimensions based on keyboard geometry
   const keyboardWidth = 10;
   const keyboardHeight = 5;
-  const scale = Math.min(config.size.width / (keyboardWidth * 40), config.size.height / (keyboardHeight * 40));
+  const scale = Math.min(
+    config.size.width / (keyboardWidth * 40),
+    config.size.height / (keyboardHeight * 40),
+  );
 
   return (
     <div className="app" style={{ opacity: config.opacity }}>
@@ -168,9 +201,12 @@ function App() {
         <div className="warning-banner">
           <h3>⚠️ Keyboard Layout Mismatch</h3>
           <p>
-            Your Windows keyboard is set to{" "}
-            <strong>{osLayoutName === 'en-US' || osLayoutName === '0409' ? 'US QWERTY' : osLayoutName}</strong>,
-            , but the loaded keymap has <strong>no Y key</strong> (missing) or in the wrong position.
+            Your Windows keyboard is set to{' '}
+            <strong>
+              {osLayoutName === 'en-US' || osLayoutName === '0409' ? 'US QWERTY' : osLayoutName}
+            </strong>
+            , , but the loaded keymap has <strong>no Y key</strong> (missing) or in the wrong
+            position.
           </p>
           <button onClick={() => setShowMismatchWarning(false)}>Continue</button>
         </div>
@@ -223,9 +259,7 @@ function App() {
               }}
             >
               <div className="key-label">{binding.label ?? key.label ?? key.id}</div>
-              {binding.subLabel && (
-                <div className="key-sublabel">{binding.subLabel}</div>
-              )}
+              {binding.subLabel && <div className="key-sublabel">{binding.subLabel}</div>}
             </div>
           );
         })}
