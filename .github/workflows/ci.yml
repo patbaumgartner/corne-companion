@@ -90,12 +90,11 @@ jobs:
       - uses: actions-rs/cargo@v1
         with:
           command: clippy --lib -- -D warnings
-          args: -- -D warnings
 
   build:
     name: Build (Linux for web preview)
     runs-on: ubuntu-latest
-    needs: [typescript, tests]
+    needs: [typecheck, tests]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
