@@ -1,0 +1,43 @@
+[package]
+name = "corne_companion"
+version = "0.1.0"
+description = "Always-on-top keyboard layer companion for the W-Corne split keyboard"
+authors = ["patbaumgartner"]
+edition = "2024"
+
+[lib]
+name = "corne_companion_lib"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+# Build optimizations
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [
+    "custom-protocol",
+] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Windows-specific dependencies for keyboard hooks
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_Globalization",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_Shell",
+] }
+
+# Build-time Windows cross-compile helpers
+[target.'cfg(windows)'.build-dependencies]
+tauri-build = { version = "2", features = [] }

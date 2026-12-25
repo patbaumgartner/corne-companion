@@ -1,0 +1,186 @@
+/* Apple design-inspired styles */
+:root {
+  --key-bg: #f2f2f7;
+  --key-border: #d1d1d6;
+  --key-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  --key-label: #1c1c1e;
+  --key-sublabel: #6b6b73;
+  --tab-bg: #f2f2f7;
+  --tab-active: #007aff;
+  --tab-text: #1c1c1e;
+  --warning-bg: #ff3b30;
+  --warning-text: #fff;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.dark {
+  --key-bg: #2c2c2e;
+  --key-border: #3a3a3e;
+  --key-label: #f5f5f7;
+  --key-sublabel: #a1a1a6;
+  --tab-bg: #2c2c2e;
+  --tab-text: #f5f5f7;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+.app {
+  font-family: var(--font-sans);
+  color: var(--key-label);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Warning Banner - BIG, RED, no dark pattern */
+.warning-banner {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  z-index: 1000;
+}
+.warning-banner h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.warning-banner p { font-size: 14px; opacity: 0.95; }
+.warning-banner button {
+  margin-top: 12px;
+  padding: 8px 16px;
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.warning-banner button:hover { background: rgba(255,255,255,0.3); }
+
+/* Layer Tabs */
+.layer-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.layer-tabs button {
+  padding: 8px 16px;
+  background: var(--tab-bg);
+  border: 1px solid var(--key-border);
+  border-radius: 8px;
+  color: var(--tab-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.layer-tabs button.active {
+  background: var(--tab-active);
+  color: #fff;
+}
+.layer-tabs button:hover:not(.active) {
+  opacity: 0.8;
+}
+
+/* Keyboard Keys */
+.keyboard { display: flex; flex-wrap: wrap; justify-content: center; }
+
+.key {
+  position: absolute;
+  background: var(--key-bg);
+  border: 1px solid var(--key-border);
+  border-radius: 8px;
+  box-shadow: var(--key-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: transform 0.1s, box-shadow 0.1s;
+  pointer-events: auto;
+}
+
+.key:hover { transform: translateY(-2px); }
+.key.pressed {
+  background: #007aff;
+  color: #fff;
+  box-shadow: inset 0 0 12px rgba(0,0,0,0.3);
+}
+
+.key-label {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 0 4px;
+}
+
+.key-sublabel {
+  font-size: 10px;
+  color: var(--key-sublabel);
+  line-height: 1.2;
+  margin-top: 2px;
+}
+
+/* Left and right hand distinction */
+.key.left { --hand-color: #ff9500; }
+.key.right { --hand-color: #34c759; }
+
+/* Hidden key (not visible in layer view) */
+.key.hidden {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Typing Tutor */
+.typing-tutor {
+  margin-top: auto;
+  padding: 16px;
+  background: rgba(0,0,0,0.02);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 480px;
+}
+.typing-tutor h4 {
+  font-size: 14px;
+  margin-bottom: 12px;
+  color: var(--key-label);
+}
+.lesson-text {
+  font-size: 18px;
+  font-weight: 500;
+  padding: 16px;
+  background: #fff;
+  border-radius: 12px;
+  letter-spacing: 4px;
+  margin-bottom: 12px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.lesson-text span {
+  display: inline-block;
+  min-width: 20px;
+}
+.lesson-text span.highlight {
+  background: #ffcc00;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.lesson-text span.correct {
+  color: #34c759;
+  font-weight: 600;
+}
+.stats {
+  font-size: 13px;
+  color: #6b6b73;
+  text-align: center;
+}
